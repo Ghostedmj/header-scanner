@@ -41,7 +41,7 @@ I built this to learn how browser security headers actually protect users, and t
 
 **Test suite.** 24 tests cover parsing, scoring, every check and the CLI:
 
-<img src="docs/screenshots/tests.png" alt="pytest run with 23 tests passing" width="800">
+<img src="docs/screenshots/tests.png" alt="pytest run with 24 tests passing" width="800">
 
 *Screenshots show real output from the sample files in [`examples/`](examples/).*
 
