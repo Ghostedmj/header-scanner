@@ -1,6 +1,6 @@
 # Header Scanner
 
-![CI](https://github.com/YOUR-USERNAME/header-scanner/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Ghostedmj/header-scanner/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -46,7 +46,7 @@ I built this to learn how browser security headers actually protect users, and t
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/header-scanner.git
+git clone https://github.com/Ghostedmj/header-scanner.git
 cd header-scanner
 pip install -e .
 ```
