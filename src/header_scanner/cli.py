@@ -43,7 +43,8 @@ def print_report(r: ScanResult, paint: Paint) -> None:
 
     counts = {k: sum(1 for x in r.findings if x.status == k) for k in ORDER}
     words = {"pass": "passed", "warn": "weak", "fail": "missing", "info": "notes"}
-    print("  " + "   ".join(paint(f"● {counts[k]} {words[k]}", STATUS_COLOR[k]) for k in ("pass", "warn", "fail", "info") if counts[k]))
+    tally = [paint(f"● {counts[k]} {words[k]}", STATUS_COLOR[k]) for k in ("pass", "warn", "fail", "info") if counts[k]]
+    print("  " + "   ".join(tally))
 
     groups = list(dict.fromkeys(x.group for x in r.findings))
     for grp in groups:

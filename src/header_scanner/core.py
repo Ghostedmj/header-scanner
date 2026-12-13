@@ -155,7 +155,8 @@ def analyze(h: Headers) -> tuple[list[Finding], float, float]:
         add(S, "Content-Security-Policy", "fail", 0, 25,
             "Only a Report-Only policy is set, so nothing is enforced." if ro else
             "No policy limits where scripts, styles and frames can load from, so injected scripts run freely.",
-            ro, "Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+            ro,
+            "Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
     else:
         d: dict[str, str] = {}
         for part in v.split(";"):
@@ -165,17 +166,23 @@ def analyze(h: Headers) -> tuple[list[Finding], float, float]:
         scr = d.get("script-src", d.get("default-src", ""))
         issues, pts = [], 25
         if "default-src" not in d:
-            issues.append("no default-src fallback"); pts -= 5
+            issues.append("no default-src fallback")
+            pts -= 5
         if "'unsafe-inline'" in scr and not re.search(r"'nonce-|'sha(256|384|512)-|'strict-dynamic'", scr):
-            issues.append("scripts allow 'unsafe-inline'"); pts -= 8
+            issues.append("scripts allow 'unsafe-inline'")
+            pts -= 8
         if "'unsafe-eval'" in scr:
-            issues.append("scripts allow 'unsafe-eval'"); pts -= 5
+            issues.append("scripts allow 'unsafe-eval'")
+            pts -= 5
         if re.search(r"(^|\s)(\*|https?:|data:)(\s|$)", scr):
-            issues.append("scripts load from any host"); pts -= 8
+            issues.append("scripts load from any host")
+            pts -= 8
         if "object-src" not in d and "'none'" not in d.get("default-src", ""):
-            issues.append("object-src not set to 'none'"); pts -= 2
+            issues.append("object-src not set to 'none'")
+            pts -= 2
         if "base-uri" not in d:
-            issues.append("base-uri not set"); pts -= 1
+            issues.append("base-uri not set")
+            pts -= 1
         pts = max(5, pts)
         if issues:
             add(S, "Content-Security-Policy", "warn", pts, 25,
@@ -279,7 +286,8 @@ def analyze(h: Headers) -> tuple[list[Finding], float, float]:
         add(DP, "X-XSS-Protection", "info", 0, 0,
             "Modern browsers ignore it, and old ones could be abused through the filter. "
             "Set it to 0 or remove it and rely on CSP.", v, "X-XSS-Protection: 0")
-    for k, name in (("expect-ct", "Expect-CT"), ("public-key-pins", "Public-Key-Pins"), ("feature-policy", "Feature-Policy")):
+    deprecated = {"expect-ct": "Expect-CT", "public-key-pins": "Public-Key-Pins", "feature-policy": "Feature-Policy"}
+    for k, name in deprecated.items():
         if g(k):
             add(DP, name, "info", 0, 0, "Deprecated; browsers no longer use it and it can be removed.", g(k))
 
@@ -288,9 +296,12 @@ def analyze(h: Headers) -> tuple[list[Finding], float, float]:
     for c in h.get("set-cookie", []):
         name = c.split("=")[0].strip()
         miss = []
-        if not re.search(r";\s*secure", c, re.I): miss.append("Secure")
-        if not re.search(r";\s*httponly", c, re.I): miss.append("HttpOnly")
-        if not re.search(r";\s*samesite", c, re.I): miss.append("SameSite")
+        if not re.search(r";\s*secure", c, re.I):
+            miss.append("Secure")
+        if not re.search(r";\s*httponly", c, re.I):
+            miss.append("HttpOnly")
+        if not re.search(r";\s*samesite", c, re.I):
+            miss.append("SameSite")
         if miss:
             add(CK, f'Cookie "{name}"', "warn", 0, 0,
                 f"Missing {', '.join(miss)}. Without these, the cookie can be sent over HTTP, "
