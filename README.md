@@ -8,27 +8,9 @@ A command-line tool that grades a website's HTTP security headers from **A+ to F
 
 I built this to learn how browser security headers actually protect users, and to practice building a complete, tested Python tool from scratch. It uses only the Python standard library, so there's nothing to install beyond Python itself.
 
-```
-$ header-scanner https://example.com
-
-https://example.com
-  HTTP/1.1 200 OK · after 1 redirect · 9 headers read
-
-  Grade  F   16/100
-  F ──────▲────────────────────────────────── A+
-  ● 1 passed   ● 5 weak   ● 4 missing   ● 3 notes
-
-  Security headers
-  [Missing] X-Content-Type-Options
-            Browsers may guess content types and run an uploaded file as script.
-            Fix: X-Content-Type-Options: nosniff
-  [Weak   ] Strict-Transport-Security
-            max-age is 86,400 seconds (1.00 days). Use at least 6 months, ideally a year.
-            Fix: Strict-Transport-Security: max-age=31536000; includeSubDomains
-  ...
-```
-
-*(Output above is from `examples/typical.txt`, a sample with common misconfigurations.)*
+<p align="center">
+  <img src="docs/screenshots/scan-hardened.png" alt="Header Scanner grading a well-configured site A+" width="800">
+</p>
 
 ## Features
 
@@ -40,6 +22,26 @@ https://example.com
 - **Audits cookies** for missing `Secure`, `HttpOnly` and `SameSite` flags, and catches risky CORS settings
 - **JSON output** for scripts and other tools
 - **CI-friendly**: `--min-grade B` exits with code 1 if a site falls below the grade, so it can block a deploy
+
+## Screenshots
+
+**Scanning a site with common misconfigurations.** Each problem is explained and comes with the exact header to add:
+
+<img src="docs/screenshots/scan-typical.png" alt="Scan of a misconfigured site graded F, with fixes listed under each finding" width="800">
+
+**JSON output** for scripts, dashboards or other tools:
+
+<img src="docs/screenshots/json-output.png" alt="JSON output of a scan" width="800">
+
+**CI mode.** `--min-grade` returns a non-zero exit code when a site falls below the required grade, so it can fail a build:
+
+<img src="docs/screenshots/min-grade.png" alt="Exit code 1 when a site is below the minimum grade" width="800">
+
+**Test suite.** 23 tests cover parsing, scoring, every check and the CLI:
+
+<img src="docs/screenshots/tests.png" alt="pytest run with 23 tests passing" width="800">
+
+*Screenshots show real output from the sample files in [`examples/`](examples/).*
 
 ## Installation
 
@@ -104,6 +106,7 @@ header-scanner/
 ├── tests/
 │   └── test_scanner.py
 ├── examples/          # sample header files used in tests and demos
+├── docs/screenshots/  # images used in this README
 └── .github/workflows/ci.yml
 ```
 
@@ -124,7 +127,7 @@ The test suite covers header parsing (redirect chains, repeated headers, Windows
 - **How the headers really work.** Writing the CSP check taught me that `'unsafe-inline'` is ignored when a nonce or hash is present, so a naive "does it contain unsafe-inline?" check gives false alarms.
 - **Real-world HTTP is messy.** Some servers reject `HEAD` requests, error pages still carry headers worth grading, and `curl -IL` output contains several responses. The scanner falls back to `GET`, grades 4xx/5xx responses, and only grades the last response in a redirect chain.
 - **Designing for testability.** Separating pure logic from I/O made it possible to test every check without making a single network request.
-- **Small details matter in CLI tools.** Piping the output into `head` crashed the program with a `BrokenPipeError` until I handled it.
+- **Small details matter in CLI tools.** Piping the output into `head` crashed the program with a `BrokenPipeError` until I handled it, and long messages wrapped back to the left edge until I added indented wrapping with `textwrap`. I only spotted the second one while taking the screenshots for this README.
 
 ## Future improvements
 
