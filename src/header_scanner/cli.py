@@ -101,13 +101,16 @@ def main(argv: list[str] | None = None) -> int:
             reason = getattr(e, "reason", None) or e
             results.append(ScanResult(t, None, 0, 0, "F", error=str(reason)))
 
-    if a.json:
-        print(json.dumps([asdict(r) for r in results], indent=2))
-    else:
-        paint = Paint(not a.no_color and sys.stdout.isatty())
-        for r in results:
-            print_report(r, paint)
-        print()
+    try:
+        if a.json:
+            print(json.dumps([asdict(r) for r in results], indent=2))
+        else:
+            paint = Paint(not a.no_color and sys.stdout.isatty())
+            for r in results:
+                print_report(r, paint)
+            print()
+    except BrokenPipeError:  # output piped into something like `head` that closed early
+        sys.stderr.close()
 
     if any(r.error for r in results):
         return 2
