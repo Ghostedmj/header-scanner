@@ -1,7 +1,7 @@
 # Header Scanner
 
 ![CI](https://github.com/Ghostedmj/header-scanner/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 A command-line tool that grades a website's HTTP security headers from **A+ to F** and explains how to fix each problem it finds.
@@ -120,7 +120,7 @@ pytest -v
 ruff check .
 ```
 
-The test suite covers header parsing (redirect chains, repeated headers, Windows line endings), the grade boundaries, each individual check, and the CLI's exit codes and JSON output. GitHub Actions runs the tests and linter on Python 3.9, 3.11 and 3.13 on every push.
+The test suite covers header parsing (redirect chains, repeated headers, Windows line endings), the grade boundaries, each individual check, and the CLI's exit codes and JSON output. GitHub Actions runs the tests and linter on Python 3.10, 3.12 and 3.13 on every push.
 
 ## What I learned
 

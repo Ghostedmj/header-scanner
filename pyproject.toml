@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Grade a website's HTTP security headers from the command line."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "Moses Uzodinma" }]
 keywords = ["security", "http", "headers", "csp", "hsts", "cli"]
 classifiers = [
