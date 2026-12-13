@@ -1,0 +1,13 @@
+HTTP/1.1 301 Moved Permanently
+Location: https://www.example.com/
+
+HTTP/1.1 200 OK
+Server: nginx/1.18.0 (Ubuntu)
+Content-Type: text/html; charset=UTF-8
+X-Powered-By: PHP/7.4.3
+Strict-Transport-Security: max-age=86400
+X-Frame-Options: SAMEORIGIN
+X-XSS-Protection: 1; mode=block
+Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval'
+Set-Cookie: PHPSESSID=9f8e7d; path=/
+Access-Control-Allow-Origin: *
