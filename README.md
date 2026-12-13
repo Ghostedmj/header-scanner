@@ -1,5 +1,138 @@
 # Header Scanner
 
-A command-line tool that grades a website's HTTP security headers.
+![CI](https://github.com/YOUR-USERNAME/header-scanner/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-Work in progress.
+A command-line tool that grades a website's HTTP security headers from **A+ to F** and explains how to fix each problem it finds.
+
+I built this to learn how browser security headers actually protect users, and to practice building a complete, tested Python tool from scratch. It uses only the Python standard library, so there's nothing to install beyond Python itself.
+
+```
+$ header-scanner https://example.com
+
+https://example.com
+  HTTP/1.1 200 OK · after 1 redirect · 9 headers read
+
+  Grade  F   16/100
+  F ──────▲────────────────────────────────── A+
+  ● 1 passed   ● 5 weak   ● 4 missing   ● 3 notes
+
+  Security headers
+  [Missing] X-Content-Type-Options
+            Browsers may guess content types and run an uploaded file as script.
+            Fix: X-Content-Type-Options: nosniff
+  [Weak   ] Strict-Transport-Security
+            max-age is 86,400 seconds (1.00 days). Use at least 6 months, ideally a year.
+            Fix: Strict-Transport-Security: max-age=31536000; includeSubDomains
+  ...
+```
+
+*(Output above is from `examples/typical.txt`, a sample with common misconfigurations.)*
+
+## Features
+
+- **Fetches headers directly** from one or more URLs, following redirects and grading the final page
+- **Reads raw headers** from a file or stdin, so it works with `curl -I` output or headers copied from browser DevTools
+- **Checks 10+ security headers**, including HSTS, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and the cross-origin policies
+- **Looks inside the values**, not just whether a header exists (for example, a CSP with `'unsafe-inline'` or a 1-day HSTS max-age is marked weak)
+- **Flags information leaks** like `Server: nginx/1.18.0` and `X-Powered-By: PHP/7.4.3`
+- **Audits cookies** for missing `Secure`, `HttpOnly` and `SameSite` flags, and catches risky CORS settings
+- **JSON output** for scripts and other tools
+- **CI-friendly**: `--min-grade B` exits with code 1 if a site falls below the grade, so it can block a deploy
+
+## Installation
+
+```bash
+git clone https://github.com/YOUR-USERNAME/header-scanner.git
+cd header-scanner
+pip install -e .
+```
+
+This adds a `header-scanner` command. You can also run it without installing: `python -m header_scanner` from inside `src/`.
+
+## Usage
+
+```bash
+header-scanner https://yoursite.com                  # scan a site
+header-scanner site-a.com site-b.com                 # scan several sites
+header-scanner yoursite.com --json                   # JSON output
+header-scanner yoursite.com --min-grade B            # exit 1 if below B
+curl -sIL https://yoursite.com | header-scanner -    # scan piped headers
+header-scanner --file examples/hardened.txt          # scan a saved file
+```
+
+| Option | Description |
+| --- | --- |
+| `--json` | Print results as JSON |
+| `--file PATH` | Read raw headers from a file instead of fetching |
+| `--min-grade G` | Exit with status 1 if any result is below grade G |
+| `--timeout N` | Request timeout in seconds (default 10) |
+| `--insecure` | Skip TLS certificate verification |
+| `--no-color` | Disable colored output |
+
+**Exit codes:** `0` success, `1` below `--min-grade`, `2` a site could not be reached.
+
+## How scoring works
+
+Each security header has a point value based on how much protection it adds:
+
+| Header | Points | What it protects against |
+| --- | ---: | --- |
+| Content-Security-Policy | 25 | Cross-site scripting (XSS) and injected content |
+| Strict-Transport-Security | 20 | HTTPS downgrade and man-in-the-middle attacks |
+| X-Frame-Options / `frame-ancestors` | 10 | Clickjacking |
+| X-Content-Type-Options | 10 | MIME-sniffing attacks |
+| Referrer-Policy | 10 | Leaking URLs to other sites |
+| Permissions-Policy | 10 | Unwanted access to camera, mic, location |
+| Cross-Origin-Opener-Policy | 5 | Cross-window attacks |
+
+A header that's present but misconfigured gets partial credit. The total is scaled to 100, then points are taken off for version leaks (up to 10) and insecure cookies or CORS (up to 10).
+
+| Grade | A+ | A | B | C | D | F |
+| --- | --- | --- | --- | --- | --- | --- |
+| Score | 95+ | 85+ | 70+ | 55+ | 40+ | below 40 |
+
+## Project structure
+
+```
+header-scanner/
+├── src/header_scanner/
+│   ├── core.py        # fetching, parsing, analysis and grading (no printing)
+│   ├── cli.py         # argument parsing and terminal/JSON output
+│   └── __main__.py    # enables `python -m header_scanner`
+├── tests/
+│   └── test_scanner.py
+├── examples/          # sample header files used in tests and demos
+└── .github/workflows/ci.yml
+```
+
+I kept the analysis logic in `core.py` separate from all of the printing in `cli.py`. That made the checks easy to unit test, and it means the same logic could power a web version later.
+
+## Running the tests
+
+```bash
+pip install -e ".[dev]"
+pytest -v
+ruff check .
+```
+
+The test suite covers header parsing (redirect chains, repeated headers, Windows line endings), the grade boundaries, each individual check, and the CLI's exit codes and JSON output. GitHub Actions runs the tests and linter on Python 3.9, 3.11 and 3.13 on every push.
+
+## What I learned
+
+- **How the headers really work.** Writing the CSP check taught me that `'unsafe-inline'` is ignored when a nonce or hash is present, so a naive "does it contain unsafe-inline?" check gives false alarms.
+- **Real-world HTTP is messy.** Some servers reject `HEAD` requests, error pages still carry headers worth grading, and `curl -IL` output contains several responses. The scanner falls back to `GET`, grades 4xx/5xx responses, and only grades the last response in a redirect chain.
+- **Designing for testability.** Separating pure logic from I/O made it possible to test every check without making a single network request.
+- **Small details matter in CLI tools.** Piping the output into `head` crashed the program with a `BrokenPipeError` until I handled it.
+
+## Future improvements
+
+- [ ] Check TLS certificate expiry and protocol version
+- [ ] Export an HTML report
+- [ ] Scan a list of URLs from a file with concurrent requests
+- [ ] Publish to PyPI
+
+## License
+
+MIT. See [LICENSE](LICENSE).
