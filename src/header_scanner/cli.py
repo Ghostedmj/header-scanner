@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import textwrap
 from dataclasses import asdict
 
 from .core import GRADES, LABEL, ScanResult, fetch, parse_raw, scan_headers
@@ -18,6 +20,16 @@ class Paint:
 
     def __call__(self, text: str, code: str) -> str:
         return f"\033[{code}m{text}\033[0m" if self.on else text
+
+
+INDENT = " " * 12
+
+
+def wrap(text: str, first: str = "") -> str:
+    """Wrap text to the terminal width, keeping continuation lines under the indent."""
+    width = max(60, min(shutil.get_terminal_size((100, 24)).columns, 110))
+    lines = textwrap.wrap(text, width=width - len(INDENT) - len(first), break_on_hyphens=False) or [""]
+    return "\n".join(INDENT + (first if i == 0 else " " * len(first)) + line for i, line in enumerate(lines))
 
 
 STATUS_COLOR = {"pass": "32", "warn": "33", "fail": "31", "info": "34"}
@@ -52,12 +64,12 @@ def print_report(r: ScanResult, paint: Paint) -> None:
         for x in sorted((y for y in r.findings if y.group == grp), key=lambda y: ORDER[y.status]):
             tag = paint(f"[{LABEL[x.status]:<7}]", STATUS_COLOR[x.status])
             print(f"  {tag} {paint(x.name, '1')}")
-            print(f"            {x.message}")
+            print(wrap(x.message))
             if x.value:
                 val = x.value if len(x.value) <= 110 else x.value[:107] + "..."
-                print("            " + paint(val, "2"))
+                print(paint(wrap(val), "2"))
             if x.fix:
-                print("            " + paint("Fix: ", "36") + x.fix)
+                print(wrap(x.fix, "Fix: ").replace("Fix: ", paint("Fix: ", "36"), 1))
 
 
 # --------------------------------------------------------------------------- #
