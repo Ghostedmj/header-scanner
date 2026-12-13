@@ -8,6 +8,8 @@ A command-line tool that grades a website's HTTP security headers from **A+ to F
 
 I built this to learn how browser security headers actually protect users, and to practice building a complete, tested Python tool from scratch. It uses only the Python standard library, so there's nothing to install beyond Python itself.
 
+**[Try the live demo](https://claude.ai/artifact/Jef3ExXEdEecNVR2kgw2F3)**: the real Python package running in your browser, nothing to install.
+
 <p align="center">
   <img src="docs/screenshots/scan-hardened.png" alt="Header Scanner grading a well-configured site A+" width="800">
 </p>
@@ -37,11 +39,25 @@ I built this to learn how browser security headers actually protect users, and t
 
 <img src="docs/screenshots/min-grade.png" alt="Exit code 1 when a site is below the minimum grade" width="800">
 
-**Test suite.** 23 tests cover parsing, scoring, every check and the CLI:
+**Test suite.** 24 tests cover parsing, scoring, every check and the CLI:
 
 <img src="docs/screenshots/tests.png" alt="pytest run with 23 tests passing" width="800">
 
 *Screenshots show real output from the sample files in [`examples/`](examples/).*
+
+## Live demo
+
+The [live demo](https://claude.ai/artifact/Jef3ExXEdEecNVR2kgw2F3) runs this exact package in the browser using [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly). Paste a site's headers or pick a sample, and it shows the same colored report, JSON output and `--min-grade` exit code as the terminal.
+
+Browsers don't let a web page read another site's headers, so the demo works on pasted headers (for example from `curl -sIL https://yoursite.com`). The installed CLI fetches them for you.
+
+The demo page is generated from the package source, so it never drifts from the real code:
+
+```bash
+python scripts/build_demo.py   # writes docs/demo/index.html
+```
+
+You can also open `docs/demo/index.html` directly in a browser.
 
 ## Installation
 
@@ -106,6 +122,8 @@ header-scanner/
 ├── tests/
 │   └── test_scanner.py
 ├── examples/          # sample header files used in tests and demos
+├── scripts/           # build_demo.py and the demo page template
+├── docs/demo/         # the generated in-browser demo
 ├── docs/screenshots/  # images used in this README
 └── .github/workflows/ci.yml
 ```
@@ -120,18 +138,20 @@ pytest -v
 ruff check .
 ```
 
-The test suite covers header parsing (redirect chains, repeated headers, Windows line endings), the grade boundaries, each individual check, and the CLI's exit codes and JSON output. GitHub Actions runs the tests and linter on Python 3.10, 3.12 and 3.13 on every push.
+The test suite (24 tests) covers header parsing (redirect chains, repeated headers, Windows line endings), the grade boundaries, each individual check, and the CLI's exit codes and JSON output. GitHub Actions runs the tests and linter on Python 3.10, 3.12 and 3.13 on every push.
 
 ## What I learned
 
 - **How the headers really work.** Writing the CSP check taught me that `'unsafe-inline'` is ignored when a nonce or hash is present, so a naive "does it contain unsafe-inline?" check gives false alarms.
 - **Real-world HTTP is messy.** Some servers reject `HEAD` requests, error pages still carry headers worth grading, and `curl -IL` output contains several responses. The scanner falls back to `GET`, grades 4xx/5xx responses, and only grades the last response in a redirect chain.
+- **Running Python in the browser.** Pyodide has no `ssl` module by default, so importing the package failed in the demo. Moving the networking imports inside `fetch()` fixed it, and a test now makes sure the package imports without `ssl`.
 - **Designing for testability.** Separating pure logic from I/O made it possible to test every check without making a single network request.
 - **Small details matter in CLI tools.** Piping the output into `head` crashed the program with a `BrokenPipeError` until I handled it, and long messages wrapped back to the left edge until I added indented wrapping with `textwrap`. I only spotted the second one while taking the screenshots for this README.
 
 ## Future improvements
 
 - [ ] Check TLS certificate expiry and protocol version
+- [x] Run in the browser (live demo with Pyodide)
 - [ ] Export an HTML report
 - [ ] Scan a list of URLs from a file with concurrent requests
 - [ ] Publish to PyPI

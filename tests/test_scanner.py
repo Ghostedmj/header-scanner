@@ -109,3 +109,14 @@ def test_cli_json_output(capsys):
     main(["--file", str(EXAMPLES / "hardened.txt"), "--json"])
     data = json.loads(capsys.readouterr().out)
     assert data[0]["grade"] == "A+"
+
+
+def test_package_imports_without_ssl():
+    """The browser demo runs under Pyodide, where ssl is missing; importing must not need it."""
+    import subprocess
+    import sys
+
+    code = "import sys; sys.modules['ssl'] = None; import header_scanner, header_scanner.cli; print('ok')"
+    src = Path(__file__).resolve().parent.parent / "src"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={"PYTHONPATH": str(src)})
+    assert out.stdout.strip() == "ok", out.stderr

@@ -2,9 +2,6 @@
 from __future__ import annotations
 
 import re
-import ssl
-import urllib.error
-import urllib.request
 from dataclasses import dataclass, field
 
 USER_AGENT = "Mozilla/5.0 (compatible; HeaderScanner/1.0)"
@@ -67,17 +64,21 @@ def parse_raw(text: str) -> tuple[Headers, str | None, int]:
     return headers, (statuses[-1] if statuses else None), max(0, len(statuses) - 1)
 
 
-class _CountRedirects(urllib.request.HTTPRedirectHandler):
-    def __init__(self):
-        self.count = 0
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        self.count += 1
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
 def fetch(url: str, timeout: float, insecure: bool) -> tuple[Headers, str, int, str]:
     """Fetch a URL (following redirects) and return its final response headers."""
+    # Imported here so the rest of the module works where ssl is unavailable (e.g. Pyodide in the browser demo).
+    import ssl
+    import urllib.error
+    import urllib.request
+
+    class _CountRedirects(urllib.request.HTTPRedirectHandler):
+        def __init__(self):
+            self.count = 0
+
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            self.count += 1
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
     if not re.match(r"^https?://", url, re.I):
         url = "https://" + url
     ctx = ssl.create_default_context()
