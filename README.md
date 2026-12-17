@@ -123,6 +123,7 @@ header-scanner/
 │   └── test_scanner.py
 ├── examples/          # sample header files used in tests and demos
 ├── scripts/           # build_demo.py and the demo page template
+├── docs/index.html    # project website (download links, demo video)
 ├── docs/demo/         # the generated in-browser demo
 ├── docs/screenshots/  # images used in this README
 └── .github/workflows/ci.yml
