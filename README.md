@@ -8,7 +8,7 @@ A command-line tool that grades a website's HTTP security headers from **A+ to F
 
 I built this to learn how browser security headers actually protect users, and to practice building a complete, tested Python tool from scratch. It uses only the Python standard library, so there's nothing to install beyond Python itself.
 
-**[Try the live demo](https://claude.ai/artifact/Jef3ExXEdEecNVR2kgw2F3)**: the real Python package running in your browser, nothing to install.
+**[Website](https://ghostedmj.github.io/header-scanner/)** · **[Try the live demo](https://ghostedmj.github.io/header-scanner/demo/)**: the real Python package running in your browser, nothing to install.
 
 <p align="center">
   <img src="docs/screenshots/scan-hardened.png" alt="Header Scanner grading a well-configured site A+" width="800">
@@ -47,7 +47,7 @@ I built this to learn how browser security headers actually protect users, and t
 
 ## Live demo
 
-The [live demo](https://claude.ai/artifact/Jef3ExXEdEecNVR2kgw2F3) runs this exact package in the browser using [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly). Paste a site's headers or pick a sample, and it shows the same colored report, JSON output and `--min-grade` exit code as the terminal.
+The [live demo](https://ghostedmj.github.io/header-scanner/demo/) runs this exact package in the browser using [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly). Paste a site's headers or pick a sample, and it shows the same colored report, JSON output and `--min-grade` exit code as the terminal.
 
 Browsers don't let a web page read another site's headers, so the demo works on pasted headers (for example from `curl -sIL https://yoursite.com`). The installed CLI fetches them for you.
 
