@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Header Scanner</title>
+<meta name="claude:search" content="The project website for Header Scanner, a free Python command-line tool that grades a website's HTTP security headers from A+ to F and explains how to fix each problem. Visitors watch a demo video, read the features and scoring, download the tool as a zip or install it with pip, and open a live in-browser demo. Dark terminal-style landing page with an orange accent, like a developer tool or open-source project homepage.">
+<meta name="description" content="A Python CLI that grades a website's HTTP security headers from A+ to F and tells you exactly how to fix each problem.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--bg2:#14171c;--panel:#1a1d23;--line:#2c3038;--ink:#eceef1;--mute:#9aa0a8;--acc:#ff7a1a;--ok:#5fd68a;--warn:#f2c14e;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}code{overflow-wrap:anywhere}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:600}
+h2{font-size:clamp(30px,4vw,42px);margin-bottom:12px}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 16px "IBM Plex Sans",sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#16110c}.btn.pri:hover{filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--acc)}
+.links{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:15px}
+.links a{text-decoration:none;color:var(--mute);padding:8px 0}.links a:hover{color:var(--ink)}
+@media(max-width:640px){.links a.opt{display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>Header Scanner</a>
+  <div class="links"><a class="opt" href="#features">Features</a><a class="opt" href="#scoring">Scoring</a><a href="#install">Install</a><a href="https://github.com/Ghostedmj/header-scanner">GitHub</a></div>
+</div></nav>
+
+<style>
+.hero{padding:clamp(36px,6vw,72px) 0 40px;background:radial-gradient(1000px 500px at 85% 0%,rgba(255,122,26,.12),transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:center}
+@media(max-width:920px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-size:14px;color:var(--acc);border:1px solid rgba(255,122,26,.4);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+.hero h1{font-size:clamp(36px,5vw,54px);margin-bottom:18px}
+.hero .lead{font-size:19px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 16px}
+.pip{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:560px}
+.pip code{flex:1;padding:12px 14px;font-size:14px;align-self:center}
+.pip code b{color:var(--ok);font-weight:400;margin-right:10px}
+.pip button{border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "IBM Plex Sans",sans-serif;padding:0 16px;min-height:46px;cursor:pointer}
+.pip button:hover{background:var(--panel)}
+.small{font-size:14px;color:var(--mute);margin-top:12px}
+.vid{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);background:#000;aspect-ratio:16/9}
+.vid video{display:block;width:100%;height:100%}
+</style>
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="tag">Free and open source · MIT license</span>
+    <h1>Grade any website's security headers in one command</h1>
+    <p class="lead">Header Scanner checks a site's HTTP security headers, gives it a grade from A+ to F, and tells you the exact header to add for every problem it finds.</p>
+    <div class="cta">
+      <a class="btn pri" href="https://github.com/Ghostedmj/header-scanner/archive/refs/tags/v1.0.0.zip">Download v1.0.0 (.zip)</a>
+      <a class="btn" href="demo/index.html">Try the live demo</a>
+    </div>
+    <div class="pip"><code><b>$</b>pip install git+https://github.com/Ghostedmj/header-scanner</code><button type="button" data-copy="pip install git+https://github.com/Ghostedmj/header-scanner">Copy</button></div>
+    <p class="small">Needs Python 3.10 or newer. No other dependencies.</p>
+  </div>
+  <div class="vid"><video src="media/header-scanner-demo.mp4" poster="media/poster.jpg" controls muted playsinline preload="metadata" aria-label="Demo video of Header Scanner"></video></div>
+</div></header>
+
+<style>
+.stats{border-block:1px solid var(--line);background:var(--bg2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:22px 0}
+.stat b{display:block;font:700 clamp(28px,3.4vw,38px)/1.1 "JetBrains Mono",monospace;color:var(--ink)}
+.stat span{color:var(--mute);font-size:15px}
+</style>
+<section class="stats"><div class="wrap">
+  <div class="stat"><b>10+</b><span>security headers checked</span></div>
+  <div class="stat"><b>A+ to F</b><span>grade with a score out of 100</span></div>
+  <div class="stat"><b>24</b><span>unit tests, run on every push</span></div>
+  <div class="stat"><b>0</b><span>dependencies outside Python</span></div>
+</div></section>
+
+<style>
+.sec{padding:clamp(56px,8vw,96px) 0}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:36px}
+@media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat div{background:var(--bg);padding:26px 24px}
+.feat h3{font-size:19px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.feat h3::before{content:"";width:8px;height:8px;background:var(--acc);border-radius:2px;flex:none}
+.feat p{margin:0;color:var(--mute);font-size:16px}
+</style>
+<section class="sec" id="features"><div class="wrap">
+  <h2>Finds the problems and tells you the fix</h2>
+  <p class="lead">It reads the values, not just whether a header exists, so a policy that looks present but protects nothing is still flagged.</p>
+  <div class="feat" id="featGrid"></div>
+</div></section>
+
+<style>
+#scoring{background:var(--bg2);border-block:1px solid var(--line)}
+.score-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);margin-top:36px;align-items:start}
+@media(max-width:900px){.score-grid{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3ch;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 3ch}.bar .track{grid-column:1/-1;order:3}}
+.bar .track{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar b{font:700 16px "JetBrains Mono",monospace;text-align:right}
+.bar small{display:block;color:var(--mute);font-size:14px}
+.grades{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0 18px}
+.grades div{border-radius:8px;padding:12px 4px;text-align:center;background:var(--panel);border-top:4px solid var(--c)}
+.grades b{display:block;font:700 22px "JetBrains Mono",monospace;color:var(--c)}
+.grades span{font-size:13px;color:var(--mute)}
+.note{color:var(--mute);font-size:16px}
+</style>
+<section class="sec" id="scoring"><div class="wrap">
+  <h2>How the grade is worked out</h2>
+  <p class="lead">Each header earns points by how much protection it adds. Misconfigured headers get partial credit, and version leaks or insecure cookies take points off.</p>
+  <div class="score-grid">
+    <div id="bars"></div>
+    <div>
+      <h3 style="font-size:20px">Score to grade</h3>
+      <div class="grades" id="grades"></div>
+      <p class="note">The points are scaled to 100. Up to 10 points come off for headers that reveal software versions, and up to 10 more for cookies missing <code>Secure</code>, <code>HttpOnly</code> or <code>SameSite</code> or a risky CORS setting.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.steps{display:grid;gap:18px;margin-top:36px;counter-reset:s}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:700 20px "JetBrains Mono",monospace;color:var(--acc)}
+.step h3{font-size:20px;margin:12px 0 6px}
+.step p{margin:0 0 10px;color:var(--mute)}
+.code{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
+.code pre{margin:0;padding:14px 84px 14px 16px;font-size:14px;line-height:1.6}
+.code pre .c{color:var(--mute)}
+.code button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+.alt{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+</style>
+<section class="sec" id="install"><div class="wrap">
+  <h2>Download and start scanning</h2>
+  <p class="lead">Install it with pip, or download the source and run it directly. It works on Windows, macOS and Linux.</p>
+  <div class="steps">
+    <div class="step"><div>
+      <h3>Install</h3>
+      <p>Pick one. Both add a <code>header-scanner</code> command.</p>
+      <div class="code"><pre>pip install git+https://github.com/Ghostedmj/header-scanner</pre><button type="button" data-copy="pip install git+https://github.com/Ghostedmj/header-scanner">Copy</button></div>
+      <div class="alt">
+        <a class="btn pri" href="https://github.com/Ghostedmj/header-scanner/archive/refs/tags/v1.0.0.zip">Download v1.0.0 (.zip)</a>
+        <a class="btn" href="https://github.com/Ghostedmj/header-scanner/archive/refs/heads/main.zip">Latest source (.zip)</a>
+      </div>
+      <p class="small">From a downloaded zip: unzip it, open a terminal in the folder, and run <code>pip install .</code></p>
+    </div></div>
+    <div class="step"><div>
+      <h3>Scan a site</h3>
+      <p>It follows redirects and grades the final page. Scan several sites at once, or pipe in headers you already have.</p>
+      <div class="code"><pre>header-scanner https://yoursite.com
+header-scanner site-a.com site-b.com
+curl -sIL https://yoursite.com | header-scanner -</pre><button type="button" data-copy="header-scanner https://yoursite.com">Copy</button></div>
+    </div></div>
+    <div class="step"><div>
+      <h3>Add it to your pipeline</h3>
+      <p>Use <code>--min-grade</code> to fail a build when a site drops below a grade, or <code>--json</code> to feed the results into other tools.</p>
+      <div class="code"><pre>header-scanner https://yoursite.com --min-grade B   <span class="c"># exit code 1 below B</span>
+header-scanner https://yoursite.com --json</pre><button type="button" data-copy="header-scanner https://yoursite.com --min-grade B">Copy</button></div>
+    </div></div>
+  </div>
+</div></section>
+
+<style>
+.band{background:var(--acc);color:#16110c}
+.band .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding-block:44px}
+.band h2{margin:0;font-size:clamp(26px,3.4vw,36px)}
+.band p{margin:6px 0 0;font-size:17px}
+.band .btn{background:#16110c;color:#fff;border-color:#16110c}
+footer{padding:28px 0 40px;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:var(--ink)}
+</style>
+<section class="band"><div class="wrap">
+  <div><h2>See it run without installing anything</h2><p>The live demo runs the real Python package in your browser.</p></div>
+  <a class="btn" href="demo/index.html">Open the live demo</a>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Header Scanner v1.0.0 · Built by Moses Uzodinma · MIT license</span>
+  <span><a href="https://github.com/Ghostedmj/header-scanner">Source on GitHub</a> · <a href="https://github.com/Ghostedmj/header-scanner/issues">Report an issue</a></span>
+</div></footer>
+
+<script>
+{
+const FEATURES=[
+ ["Grades 10+ headers","Content-Security-Policy, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and the cross-origin policies."],
+ ["Checks the values","A CSP with 'unsafe-inline' or a one-day HSTS max-age is marked weak, even though the header is there."],
+ ["Shows the exact fix","Every problem comes with the header line to add, ready to paste into your server config."],
+ ["Spots information leaks","Flags headers like Server: nginx/1.18.0 and X-Powered-By that tell attackers what you run."],
+ ["Audits cookies and CORS","Finds cookies missing Secure, HttpOnly or SameSite, and wildcard CORS with credentials."],
+ ["Built for automation","JSON output, multiple URLs per run, and --min-grade exit codes for CI pipelines."]];
+const BARS=[["Content-Security-Policy","Cross-site scripting and injected content",25],["Strict-Transport-Security","HTTPS downgrade attacks",20],["X-Frame-Options","Clickjacking",10],["X-Content-Type-Options","MIME-sniffing attacks",10],["Referrer-Policy","Leaking URLs to other sites",10],["Permissions-Policy","Unwanted camera, mic and location access",10],["Cross-Origin-Opener-Policy","Cross-window attacks",5]];
+const GRADES=[["A+","95+","var(--ok)"],["A","85+","var(--ok)"],["B","70+","#a8d66b"],["C","55+","var(--warn)"],["D","40+","#ff9a4d"],["F","< 40","var(--bad)"]];
+document.getElementById('featGrid').innerHTML=FEATURES.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+document.getElementById('bars').innerHTML=BARS.map(([h,d,n])=>`<div class="bar"><div>${h}<small>${d}</small></div><div class="track"><i style="width:${n*4}%"></i></div><b>${n}</b></div>`).join('');
+document.getElementById('grades').innerHTML=GRADES.map(([g,s,c])=>`<div style="--c:${c}"><b>${g}</b><span>${s}</span></div>`).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const t=b.textContent;
+  navigator.clipboard.writeText(b.dataset.copy).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'}).finally(()=>setTimeout(()=>b.textContent=t,1500));
+});
+}
+</script>
+</body>
+</html>
